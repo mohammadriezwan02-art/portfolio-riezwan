@@ -1,0 +1,42 @@
+
+name: Update GitHub Projects
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-projects:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Get GitHub repositories
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --paginate \
+            "users/mohammadriezwan02-art/repos?type=owner&per_page=100&sort=updated" \
+            | jq -s 'add | sort_by(.updated_at) | reverse | map({
+                name: .name,
+                description: .description,
+                html_url: .html_url,
+                language: .language
+            })' > projects.json
+
+      - name: Save updated projects
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects.json
+          git commit -m "Update GitHub projects" || echo "No changes"
+          git push
