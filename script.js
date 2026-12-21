@@ -10,7 +10,7 @@ const LINKEDIN_URL =
 
 
 /* =====================================
-   PROFILE LINKS
+   MENGHUBUNGKAN GITHUB & LINKEDIN
 ===================================== */
 
 function setupProfileLinks() {
@@ -32,6 +32,8 @@ function setupProfileLinks() {
 
         if (element) {
             element.href = url;
+            element.target = "_blank";
+            element.rel = "noopener noreferrer";
         }
 
     });
@@ -40,7 +42,7 @@ function setupProfileLinks() {
 
 
 /* =====================================
-   GITHUB PROJECTS
+   MENGAMBIL PROJECT DARI GITHUB
 ===================================== */
 
 async function loadGitHubProjects() {
@@ -58,12 +60,12 @@ async function loadGitHubProjects() {
 
     try {
 
-        const response = await fetch("./projects.json", {
-            cache: "no-store"
-        });
+        const response = await fetch(
+            "./projects.json?t=" + Date.now()
+        );
 
         if (!response.ok) {
-            throw new Error("Gagal mengambil projects.json");
+            throw new Error("Gagal mengambil data projects.json");
         }
 
         const projects = await response.json();
@@ -79,47 +81,35 @@ async function loadGitHubProjects() {
         }
 
         if (projects.length === 0) {
-
             container.textContent =
                 "Belum ada repository publik.";
-
             return;
         }
 
         projects.forEach(project => {
 
             const card = document.createElement("article");
-
             card.className = "project-card reveal";
 
             const title = document.createElement("h3");
             title.textContent = project.name;
 
             const description = document.createElement("p");
-
             description.textContent =
                 project.description ||
                 "Belum ada deskripsi proyek.";
 
             const language = document.createElement("p");
-
             language.textContent =
-                "⚙ Bahasa: " +
-                (project.language || "Belum ditentukan");
+                "Bahasa: " + (project.language || "Belum ditentukan");
 
             const link = document.createElement("a");
-
             link.href = project.html_url;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.textContent = "Lihat Repository ↗";
 
-            card.append(
-                title,
-                description,
-                language,
-                link
-            );
+            card.append(title, description, language, link);
 
             container.appendChild(card);
 
@@ -129,14 +119,10 @@ async function loadGitHubProjects() {
 
     } catch (error) {
 
-        console.error("GitHub Projects Error:", error);
+        console.error(error);
 
         container.textContent =
-            "Gagal mengambil data proyek. Silakan coba lagi nanti.";
-
-        if (countElement) {
-            countElement.textContent = "0";
-        }
+            "Gagal mengambil data proyek. Silakan coba lagi.";
 
     }
 
@@ -170,36 +156,20 @@ function startTypingAnimation() {
 
         const currentRole = roles[roleIndex];
 
-        if (deleting) {
-
-            characterIndex--;
-
-        } else {
-
-            characterIndex++;
-
-        }
+        characterIndex += deleting ? -1 : 1;
 
         typingElement.textContent =
             currentRole.substring(0, characterIndex);
 
         let delay = deleting ? 45 : 90;
 
-        if (!deleting &&
-            characterIndex === currentRole.length) {
-
+        if (!deleting && characterIndex === currentRole.length) {
             deleting = true;
             delay = 1800;
-
         } else if (deleting && characterIndex === 0) {
-
             deleting = false;
-
-            roleIndex =
-                (roleIndex + 1) % roles.length;
-
+            roleIndex = (roleIndex + 1) % roles.length;
             delay = 400;
-
         }
 
         setTimeout(type, delay);
@@ -229,10 +199,7 @@ function setupMobileMenu() {
 
         const isOpen = nav.classList.toggle("open");
 
-        toggle.setAttribute(
-            "aria-expanded",
-            String(isOpen)
-        );
+        toggle.setAttribute("aria-expanded", String(isOpen));
 
     });
 
@@ -241,31 +208,9 @@ function setupMobileMenu() {
         link.addEventListener("click", () => {
 
             nav.classList.remove("open");
-
-            toggle.setAttribute(
-                "aria-expanded",
-                "false"
-            );
+            toggle.setAttribute("aria-expanded", "false");
 
         });
-
-    });
-
-    document.addEventListener("click", event => {
-
-        if (
-            !nav.contains(event.target) &&
-            !toggle.contains(event.target)
-        ) {
-
-            nav.classList.remove("open");
-
-            toggle.setAttribute(
-                "aria-expanded",
-                "false"
-            );
-
-        }
 
     });
 
@@ -273,7 +218,7 @@ function setupMobileMenu() {
 
 
 /* =====================================
-   SCROLL REVEAL ANIMATION
+   SCROLL REVEAL
 ===================================== */
 
 let revealObserver;
@@ -284,11 +229,9 @@ function observeRevealElements() {
         document.querySelectorAll(".reveal:not(.visible)");
 
     if (!("IntersectionObserver" in window)) {
-
-        elements.forEach(element => {
-            element.classList.add("visible");
-        });
-
+        elements.forEach(element =>
+            element.classList.add("visible")
+        );
         return;
     }
 
@@ -302,7 +245,6 @@ function observeRevealElements() {
                     if (entry.isIntersecting) {
 
                         entry.target.classList.add("visible");
-
                         observer.unobserve(entry.target);
 
                     }
@@ -310,28 +252,27 @@ function observeRevealElements() {
                 });
 
             },
-            {
-                threshold: 0.12
-            }
+            { threshold: 0.12 }
         );
 
     }
 
-    elements.forEach(element => {
-        revealObserver.observe(element);
-    });
+    elements.forEach(element =>
+        revealObserver.observe(element)
+    );
 
 }
 
+
 function setupScrollReveal() {
 
-    const elements = document.querySelectorAll(
+    document.querySelectorAll(
         ".section-heading, .about-card, .skill-card, " +
         ".featured-card, .timeline-card, .contact-box, .stat-card"
-    );
+    ).forEach(element => {
 
-    elements.forEach(element => {
         element.classList.add("reveal");
+
     });
 
     observeRevealElements();
@@ -352,15 +293,7 @@ function setupBackToTop() {
 
     window.addEventListener("scroll", () => {
 
-        if (window.scrollY > 400) {
-
-            button.classList.add("show");
-
-        } else {
-
-            button.classList.remove("show");
-
-        }
+        button.classList.toggle("show", window.scrollY > 400);
 
     });
 
@@ -412,36 +345,28 @@ function setupActiveNavigation() {
             });
 
         },
-        {
-            rootMargin: "-30% 0px -60% 0px"
-        }
+        { rootMargin: "-30% 0px -60% 0px" }
     );
 
-    sections.forEach(section => {
-        observer.observe(section);
-    });
+    sections.forEach(section =>
+        observer.observe(section)
+    );
 
 }
 
 
 /* =====================================
-   INITIALIZE WEBSITE
+   MENJALANKAN WEBSITE
 ===================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
 
     setupProfileLinks();
-
     loadGitHubProjects();
-
     startTypingAnimation();
-
     setupMobileMenu();
-
     setupScrollReveal();
-
     setupBackToTop();
-
     setupActiveNavigation();
 
 });
