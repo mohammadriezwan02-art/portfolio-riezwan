@@ -6,11 +6,11 @@
 const GITHUB_USERNAME = "mohammadriezwan02-art";
 
 const LINKEDIN_URL =
-    "https://www.linkedin.com/in/mohammad-riezwan-813a36418/";
+    "https://www.linkedin.com/in/mohammad-riezwan-813a36418?utm_source=share_via&utm_content=profile&utm_medium=member_android";
 
 
 /* =====================================
-   MENGHUBUNGKAN GITHUB & LINKEDIN
+   GITHUB & LINKEDIN PROFILE
 ===================================== */
 
 function setupProfileLinks() {
@@ -42,7 +42,7 @@ function setupProfileLinks() {
 
 
 /* =====================================
-   MENGAMBIL PROJECT DARI GITHUB
+   LOAD GITHUB PROJECTS
 ===================================== */
 
 async function loadGitHubProjects() {
@@ -55,8 +55,7 @@ async function loadGitHubProjects() {
 
     if (!container) return;
 
-    container.innerHTML =
-        "<p>Memuat proyek GitHub...</p>";
+    container.innerHTML = "<p>Memuat proyek GitHub...</p>";
 
     try {
 
@@ -65,13 +64,13 @@ async function loadGitHubProjects() {
         );
 
         if (!response.ok) {
-            throw new Error("Gagal mengambil data projects.json");
+            throw new Error("Gagal mengambil projects.json");
         }
 
         const projects = await response.json();
 
         if (!Array.isArray(projects)) {
-            throw new Error("Format data proyek tidak valid.");
+            throw new Error("Format data proyek tidak valid");
         }
 
         container.replaceChildren();
@@ -81,8 +80,7 @@ async function loadGitHubProjects() {
         }
 
         if (projects.length === 0) {
-            container.textContent =
-                "Belum ada repository publik.";
+            container.textContent = "Belum ada repository publik.";
             return;
         }
 
@@ -96,12 +94,11 @@ async function loadGitHubProjects() {
 
             const description = document.createElement("p");
             description.textContent =
-                project.description ||
-                "Belum ada deskripsi proyek.";
+                project.description || "Belum ada deskripsi proyek.";
 
             const language = document.createElement("p");
             language.textContent =
-                "Bahasa: " + (project.language || "Belum ditentukan");
+                "⚙ Bahasa: " + (project.language || "Belum ditentukan");
 
             const link = document.createElement("a");
             link.href = project.html_url;
@@ -110,7 +107,6 @@ async function loadGitHubProjects() {
             link.textContent = "Lihat Repository ↗";
 
             card.append(title, description, language, link);
-
             container.appendChild(card);
 
         });
@@ -119,10 +115,10 @@ async function loadGitHubProjects() {
 
     } catch (error) {
 
-        console.error(error);
+        console.error("GitHub Error:", error);
 
         container.textContent =
-            "Gagal mengambil data proyek. Silakan coba lagi.";
+            "Gagal mengambil data proyek GitHub.";
 
     }
 
@@ -182,16 +178,13 @@ function startTypingAnimation() {
 
 
 /* =====================================
-   MOBILE NAVIGATION
+   MOBILE MENU
 ===================================== */
 
 function setupMobileMenu() {
 
-    const toggle =
-        document.getElementById("menu-toggle");
-
-    const nav =
-        document.getElementById("nav-links");
+    const toggle = document.getElementById("menu-toggle");
+    const nav = document.getElementById("nav-links");
 
     if (!toggle || !nav) return;
 
@@ -229,9 +222,11 @@ function observeRevealElements() {
         document.querySelectorAll(".reveal:not(.visible)");
 
     if (!("IntersectionObserver" in window)) {
+
         elements.forEach(element =>
             element.classList.add("visible")
         );
+
         return;
     }
 
@@ -286,8 +281,7 @@ function setupScrollReveal() {
 
 function setupBackToTop() {
 
-    const button =
-        document.getElementById("back-to-top");
+    const button = document.getElementById("back-to-top");
 
     if (!button) return;
 
@@ -315,11 +309,8 @@ function setupBackToTop() {
 
 function setupActiveNavigation() {
 
-    const sections =
-        document.querySelectorAll("section[id]");
-
-    const navLinks =
-        document.querySelectorAll(".nav-links a");
+    const sections = document.querySelectorAll("section[id]");
+    const navLinks = document.querySelectorAll(".nav-links a");
 
     if (!("IntersectionObserver" in window)) return;
 
@@ -348,15 +339,13 @@ function setupActiveNavigation() {
         { rootMargin: "-30% 0px -60% 0px" }
     );
 
-    sections.forEach(section =>
-        observer.observe(section)
-    );
+    sections.forEach(section => observer.observe(section));
 
 }
 
 
 /* =====================================
-   MENJALANKAN WEBSITE
+   INITIALIZE WEBSITE
 ===================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
